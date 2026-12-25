@@ -1,0 +1,285 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-attention-border: var(--attention-border);
+  --color-attention-foreground: var(--attention-foreground);
+  --color-attention-dot: var(--attention-dot);
+  --color-danger-soft: var(--danger-soft);
+  --color-neutral-dot: var(--neutral-dot);
+}
+
+/* Motion and depth, as utilities: ease-calm, shadow-card, shadow-lift. */
+@theme {
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 1px 2px rgb(24 27 25 / 0.04), 0 1px 1px rgb(24 27 25 / 0.02);
+  --shadow-lift: 0 1px 2px rgb(24 27 25 / 0.05), 0 16px 40px -16px rgb(24 27 25 / 0.16);
+  --container-page: 72rem;
+}
+
+/*
+ * Quiet luxury: warm paper, white surfaces, one deep forest accent.
+ * Contrast measured against the ground they sit on (WCAG 2.2):
+ *   foreground  #181B19 on #F7F7F2  16.2:1
+ *   muted       #5F6862 on #F7F7F2   5.4:1  (5.8:1 on white)
+ *   primary     #FFFFFF on #254D3D   9.5:1
+ * Anything smaller than body text uses muted-foreground at full strength,
+ * never a faded version of it.
+ */
+:root {
+  --background: #f7f7f2;
+  --foreground: #181b19;
+  --card: #ffffff;
+  --card-foreground: #181b19;
+  --popover: #ffffff;
+  --popover-foreground: #181b19;
+  --primary: #254d3d;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0ea;
+  --secondary-foreground: #181b19;
+  --muted: #eff1eb;
+  --muted-foreground: #5f6862;
+  --accent: #e7efe9;
+  --accent-foreground: #254d3d;
+  --destructive: #b42318;
+  --success: #2f6b4f;
+  --warning: #8a5a00;
+  --attention: #fdf7ea;
+  --attention-soft: #fbf1dc;
+  --attention-border: #ecd9ae;
+  --attention-foreground: #7a4f00;
+  --attention-dot: #b7791f;
+  --danger-soft: #fbe9e7;
+  --neutral-dot: #8e978f;
+  --border: #dfe3dc;
+  --input: #cfd5cc;
+  --ring: #254d3d;
+  --chart-1: #254d3d;
+  --chart-2: #5f6862;
+  --chart-3: #9aa39d;
+  --chart-4: #cfd5cc;
+  --chart-5: #181b19;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #181b19;
+  --sidebar-primary: #254d3d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7efe9;
+  --sidebar-accent-foreground: #254d3d;
+  --sidebar-border: #dfe3dc;
+  --sidebar-ring: #254d3d;
+}
+
+/*
+ * Dark: a warm near-black with the forest accent lifted to a soft green, so
+ * text in the accent colour stays readable and filled buttons invert to dark
+ * text. Contrast on the page ground: text 15.4:1, muted 8.0:1, accent 9.7:1.
+ */
+.dark {
+  color-scheme: dark;
+  --background: #111412;
+  --foreground: #e8ebe6;
+  --card: #181c19;
+  --card-foreground: #e8ebe6;
+  --popover: #1c211e;
+  --popover-foreground: #e8ebe6;
+  --primary: #8fc7ab;
+  --primary-foreground: #0e1a14;
+  --secondary: #232924;
+  --secondary-foreground: #e8ebe6;
+  --muted: #202622;
+  --muted-foreground: #a4ada6;
+  --accent: #1e2e26;
+  --accent-foreground: #a9d8c0;
+  --destructive: #f2a097;
+  --success: #7fc3a0;
+  --warning: #e0b25c;
+  --attention: #2a2213;
+  --attention-soft: #33291a;
+  --attention-border: #4a3b1c;
+  --attention-foreground: #f0c674;
+  --attention-dot: #e0b25c;
+  --danger-soft: #2e1a18;
+  --neutral-dot: #7d867f;
+  --border: #2b322d;
+  --input: #56615a;
+  --ring: #8fc7ab;
+  --chart-1: #8fc7ab;
+  --chart-2: #a4ada6;
+  --chart-3: #6c756f;
+  --chart-4: #3a423c;
+  --chart-5: #e8ebe6;
+  --sidebar: #181c19;
+  --sidebar-foreground: #e8ebe6;
+  --sidebar-primary: #8fc7ab;
+  --sidebar-primary-foreground: #0e1a14;
+  --sidebar-accent: #1e2e26;
+  --sidebar-accent-foreground: #a9d8c0;
+  --sidebar-border: #2b322d;
+  --sidebar-ring: #8fc7ab;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  /* Plain links and summaries get the same visible focus as controls. */
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * Section entrances. Content is visible by default: the Reveal component only
+ * hides something that is below the fold *after* JavaScript has run, so a
+ * failed script or a disabled animation never leaves a section blank.
+ */
+@keyframes ms-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ms-reveal[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.ms-reveal[data-reveal="in"] {
+  animation: ms-rise 420ms var(--ease-calm) both;
+  animation-delay: calc(var(--stagger, 0) * 50ms);
+}
+
+@keyframes ms-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ms-fade-in {
+  animation: ms-fade-in 360ms var(--ease-calm) both;
+  animation-delay: calc(var(--stagger, 0) * 50ms);
+}
+
+@media print {
+  .ms-reveal[data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* A folder count that just went up. */
+@keyframes ms-count {
+  from {
+    transform: scale(1.25);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.ms-count {
+  animation: ms-count 240ms var(--ease-calm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .ms-reveal[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+

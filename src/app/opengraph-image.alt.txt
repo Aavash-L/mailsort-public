@@ -1,0 +1,1 @@
+Mailsort — Your inbox, sorted the way you'd sort it. An inbox where each message is being filed into a folder.

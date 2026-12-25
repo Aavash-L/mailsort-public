@@ -1,0 +1,45 @@
+# services/imap-poller on Fly.io. Deploy from the repository root:
+#
+#   fly deploy --config services/imap-poller/fly.toml \
+#              --dockerfile services/imap-poller/Dockerfile .
+#
+# Secrets (never in this file): DATABASE_URL, DATABASE_CA_CERT,
+# IMAP_CREDENTIAL_KEYS, IMAP_SERVICE_SECRET.
+
+app = "mailsort-imap-poller"
+# Toronto: nearest the Supabase project (ca-central-1); every poll is a few queries.
+primary_region = "yyz"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  MAIN_APP_URL = "https://getmailsort.com"
+  POLL_INTERVAL_MS = "120000"
+  POLL_CONCURRENCY = "4"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # The poller works without traffic. A machine stopped for being idle would
+  # stop polling every mailbox, silently.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

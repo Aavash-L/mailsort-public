@@ -1,0 +1,92 @@
+{
+  "$comment": "IMAP providers Mailsort can connect with an app password. Adding AOL, iCloud or Fastmail is a new entry here, not new code. `enabled: false` keeps a preset out of the UI until it has been tested against a real account.",
+  "presets": [
+    {
+      "id": "yahoo",
+      "name": "Yahoo",
+      "label": "Yahoo",
+      "enabled": true,
+      "host": "imap.mail.yahoo.com",
+      "port": 993,
+      "secure": true,
+      "emailDomains": [
+        "yahoo.com",
+        "ymail.com",
+        "rocketmail.com",
+        "yahoo.co.uk",
+        "yahoo.ca",
+        "yahoo.com.au",
+        "yahoo.co.in",
+        "yahoo.fr",
+        "yahoo.de",
+        "yahoo.es",
+        "yahoo.it",
+        "yahoo.co.jp"
+      ],
+      "appPasswordUrl": "https://login.yahoo.com/myaccount/security/app-password",
+      "securityPageUrl": "https://login.yahoo.com/myaccount/security",
+      "docsUrl": "https://help.yahoo.com/kb/SLN15241.html",
+      "appPasswordFormat": "16 letters, no spaces",
+      "steps": [
+        "Yahoo only offers app passwords once two-step verification is on. If it is off, turn it on first — Yahoo will text a code to your phone.",
+        "Open the app password page with the button below. It goes straight to Yahoo's generator; the option is not on the main Security page.",
+        "Type “Mailsort” as the app name and choose Generate password.",
+        "Yahoo shows a 16-letter password once. Copy it and paste it below. If Yahoo says app passwords cannot be generated right now, wait a few minutes and try again — it often says that just after two-step verification is switched on."
+      ]
+    },
+    {
+      "id": "aol",
+      "name": "AOL",
+      "label": "AOL (beta)",
+      "enabled": false,
+      "host": "imap.aol.com",
+      "port": 993,
+      "secure": true,
+      "emailDomains": [
+        "aol.com"
+      ],
+      "appPasswordUrl": "https://login.aol.com/myaccount/security",
+      "securityPageUrl": "https://login.aol.com/myaccount/security",
+      "docsUrl": "https://help.aol.com/articles/Create-and-manage-app-password",
+      "appPasswordFormat": "16 letters, no spaces",
+      "steps": []
+    },
+    {
+      "id": "icloud",
+      "name": "iCloud",
+      "label": "iCloud Mail (beta)",
+      "enabled": false,
+      "host": "imap.mail.me.com",
+      "port": 993,
+      "secure": true,
+      "emailDomains": [
+        "icloud.com",
+        "me.com",
+        "mac.com"
+      ],
+      "appPasswordUrl": "https://account.apple.com/account/manage",
+      "securityPageUrl": "https://account.apple.com/account/manage",
+      "docsUrl": "https://support.apple.com/en-us/102654",
+      "appPasswordFormat": "four groups of four letters",
+      "steps": []
+    },
+    {
+      "id": "fastmail",
+      "name": "Fastmail",
+      "label": "Fastmail (beta)",
+      "enabled": false,
+      "host": "imap.fastmail.com",
+      "port": 993,
+      "secure": true,
+      "emailDomains": [
+        "fastmail.com",
+        "fastmail.fm"
+      ],
+      "appPasswordUrl": "https://app.fastmail.com/settings/security/apps",
+      "securityPageUrl": "https://app.fastmail.com/settings/security",
+      "docsUrl": "https://www.fastmail.help/hc/en-us/articles/360058752854",
+      "appPasswordFormat": "16 characters",
+      "steps": []
+    }
+  ]
+}

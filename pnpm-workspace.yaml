@@ -1,0 +1,13 @@
+packages:
+  - "."
+  # Node-only services that cannot run on Workers (long-lived TCP).
+  - "services/*"
+
+allowBuilds:
+  # protobufjs ships a postinstall that generates its type shims; inngest needs it.
+  protobufjs: true
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+  # workerd is the Cloudflare Workers runtime; the adapter needs its binary.
+  workerd: true

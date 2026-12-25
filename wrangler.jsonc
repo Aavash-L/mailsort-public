@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mailsort",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-01",
+  // nodejs_compat gives the Worker Node's crypto, buffer and stream. The app
+  // needs it: JWT verification, PKCE and the six-digit codes all use
+  // node:crypto, and Supabase's client reaches for Buffer.
+  "compatibility_flags": ["nodejs_compat"],
+  // The apex and www both serve the Worker. custom_domain makes Cloudflare
+  // manage the DNS record and the certificate, so there is no A record to
+  // keep in step by hand.
+  "routes": [
+    { "pattern": "getmailsort.com", "custom_domain": true },
+    { "pattern": "www.getmailsort.com", "custom_domain": true }
+  ],
+  // Local runs only (`pnpm preview`). Without this, wrangler presents every
+  // request as if it came to the first route above, so the Worker sees
+  // getmailsort.com rather than localhost and the https redirect loops.
+  "dev": { "host": "localhost" },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Logs and traces both on. Today's debugging was mostly guesswork from the
+  // database backwards — a failed confirm reported missing credentials it had,
+  // and a 403 from Graph looked like agreement. Traces are included on the
+  // paid plan and would have named each of those in seconds.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true },
+    "traces": { "enabled": true }
+  }
+}

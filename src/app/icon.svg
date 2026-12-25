@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Mailsort">
+  <!--
+    A favicon is read at 16px, so it gets one idea, not two. The envelope is
+    the idea: it says "mail" before anything else registers. The sorted bars
+    inside only resolve at larger sizes, which is the right way round — they
+    reward a closer look rather than muddying the small one.
+
+    Monochrome on purpose. The whole interface is greyscale, and a coloured
+    icon would be the one thing in the product shouting.
+  -->
+  <rect width="32" height="32" rx="7" fill="#18181b"/>
+  <g fill="none" stroke="#fafafa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6.5" y="9" width="19" height="14" rx="2.5"/>
+    <path d="M6.5 11.5 16 18l9.5-6.5"/>
+  </g>
+</svg>

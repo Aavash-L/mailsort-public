@@ -1,0 +1,15 @@
+# Only services/imap-poller is built from this context; keep it small and
+# keep secrets out of it.
+**/node_modules
+**/dist
+.next
+.open-next
+.wrangler
+coverage
+.git
+.env*
+**/.env*
+!**/.env.example
+*.pem
+tests
+public
