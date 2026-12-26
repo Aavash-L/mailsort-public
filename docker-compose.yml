@@ -1,0 +1,144 @@
+# Everything Mailsort needs, on this machine only:
+#
+#   docker compose up --build
+#
+# The app talks to Supabase's API rather than to Postgres directly, so its auth
+# and REST servers run here beside the database. Every key and password below
+# is a throwaway for local use. Never run this file on a server.
+
+x-local:
+  jwt-secret: &jwt-secret local-only-jwt-secret-at-least-32-characters
+  publishable-key: &publishable-key sb_publishable_local_only
+  secret-key: &secret-key sb_secret_local_only
+  supabase-url: &supabase-url http://supabase:8000
+  app-url: &app-url http://localhost:3000
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_URL: *app-url
+        NEXT_PUBLIC_SUPABASE_URL: *supabase-url
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: *publishable-key
+    # Optional: Google, Microsoft and Anthropic keys.
+    env_file:
+      - path: .env.local
+        required: false
+    # These win over .env.local, so this always uses the local database.
+    environment:
+      NEXT_PUBLIC_APP_URL: *app-url
+      NEXT_PUBLIC_SUPABASE_URL: *supabase-url
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: *publishable-key
+      SUPABASE_SECRET_KEY: *secret-key
+      WEBHOOK_SECRET: local-only-webhook-secret
+      INNGEST_DEV: "1"
+      INNGEST_BASE_URL: http://inngest:8288
+      RESEND_API_KEY: local
+      RESEND_BASE_URL: *supabase-url
+      EMAIL_FROM: Mailsort <local@localhost>
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      supabase:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # Runs the background jobs: sorting, backfill, renewals.
+  inngest:
+    image: inngest/inngest:v1.60.0
+    command: inngest dev --no-discovery -u http://web:3000/api/inngest
+    ports:
+      - "127.0.0.1:8288:8288"
+
+  postgres:
+    image: supabase/postgres:17.6.1.167
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Holds the key Vault encrypts with; without it saved secrets are lost.
+      - db-config:/etc/postgresql-custom
+      - ./docker/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 3s
+      retries: 40
+
+  # Applies supabase/migrations, then exits.
+  migrate:
+    image: supabase/postgres:17.6.1.167
+    entrypoint: ["bash", "/migrate.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    volumes:
+      - ./docker/migrate.sh:/migrate.sh:ro
+      - ./supabase/migrations:/migrations:ro
+    depends_on:
+      # Creates auth.users, which the first migration refers to.
+      auth:
+        condition: service_healthy
+
+  auth:
+    image: supabase/gotrue:v2.196.0
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: *supabase-url
+      GOTRUE_SITE_URL: *app-url
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@postgres:5432/postgres
+      GOTRUE_JWT_SECRET: *jwt-secret
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: wget -q --spider http://127.0.0.1:9999/health
+      interval: 3s
+      retries: 40
+
+  rest:
+    image: postgrest/postgrest:v16.2
+    environment:
+      PGRST_DB_URI: postgres://authenticator:postgres@postgres:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: *jwt-secret
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # The one address the app knows as "Supabase". Also prints outgoing email.
+  supabase:
+    image: node:24-slim
+    command: ["node", "/gateway.mjs"]
+    user: node
+    environment:
+      JWT_SECRET: *jwt-secret
+      PUBLISHABLE_KEY: *publishable-key
+      SECRET_KEY: *secret-key
+    volumes:
+      - ./docker/gateway.mjs:/gateway.mjs:ro
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      retries: 40
+
+volumes:
+  db-data:
+  db-config:

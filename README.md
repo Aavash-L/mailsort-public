@@ -27,6 +27,12 @@ mailbox and a real model, 67 checks against the live database.
 | Teams | roles, invitations, shared mailboxes |
 | Billing | Stripe, four plans, quota enforced before any spend |
 
+## Running locally
+
+1. Run `docker compose up --build`, then open http://localhost:3000. Postgres, sign-in and background jobs are included; no accounts or keys needed.
+2. Emails are printed instead of sent: get your sign-up code with `docker compose logs supabase`.
+3. To connect real mail and use the AI, copy `.env.example` to `.env.local`, add your Google or Microsoft and Anthropic keys, and run it again.
+
 ## Getting set up
 
 ### Applying migrations

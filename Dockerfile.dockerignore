@@ -1,0 +1,26 @@
+# Used only by the root Dockerfile, in place of .dockerignore (which belongs to
+# services/imap-poller). Secrets must never reach the image.
+**/node_modules
+**/dist
+.next
+.open-next
+.wrangler
+.git
+.github
+.claude
+.branches
+.temp
+.dev.vars*
+.env*
+**/.env*
+!.env.production
+*.pem
+*.tsbuildinfo
+coverage
+tests
+supabase
+services/*/src
+services/*/test
+*.md
+Dockerfile*
+docker-compose.yml
